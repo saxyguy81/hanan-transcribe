@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+*.log
+
+# Summarizer browser data
+summarizer/browser-data/
+
+# OS files
+.DS_Store
+Thumbs.db

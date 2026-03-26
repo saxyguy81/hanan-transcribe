@@ -1,0 +1,20 @@
+name = "hanan-transcribe"
+main = "src/index.ts"
+compatibility_date = "2024-09-25"
+account_id = "57a6f654770b0f896791436a24a25c55"
+
+[triggers]
+routes = ["transcribe.hanan.us/*"]
+
+[[r2_buckets]]
+binding = "AUDIO_BUCKET"
+bucket_name = "hanan-transcribe-audio"
+
+[vars]
+ENVIRONMENT = "production"
+MAX_UPLOAD_SIZE = "104857600"  # 100MB
+
+# Dev settings
+[dev]
+port = 8787
+local_protocol = "http"

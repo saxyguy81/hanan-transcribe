@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hanan Transcribe</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1>🎙️ Hanan Transcribe</h1>
+      </div>
+      <div class="header-right">
+        <button id="settings-btn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Step 1: Upload -->
+      <section id="step-upload" class="step active">
+        <div class="step-header">
+          <span class="step-number">1</span>
+          <h2>Upload Files</h2>
+        </div>
+
+        <div id="audio-dropzone" class="dropzone">
+          <div class="dropzone-content">
+            <span class="dropzone-icon">🎵</span>
+            <p>Drag & drop audio files here</p>
+            <p class="dropzone-hint">MP3, MP4, M4A, WAV — or click to browse</p>
+            <input type="file" id="audio-input" multiple accept=".mp3,.mp4,.m4a,.wav,audio/*" hidden>
+          </div>
+        </div>
+
+        <div id="audio-file-list" class="file-list"></div>
+
+        <div class="upload-section">
+          <h3>📄 Reference Documents <span class="optional">(optional)</span></h3>
+          <p class="section-hint">Add PDFs, DOCX, or TXT files for context — helps with names, spelling, and terminology</p>
+          <div id="ref-dropzone" class="dropzone dropzone-small">
+            <div class="dropzone-content">
+              <span class="dropzone-icon">📎</span>
+              <p>Drop reference docs here</p>
+              <input type="file" id="ref-input" multiple accept=".pdf,.docx,.txt,.doc" hidden>
+            </div>
+          </div>
+          <div id="ref-file-list" class="file-list"></div>
+        </div>
+      </section>
+
+      <!-- Step 2: Configure -->
+      <section id="step-configure" class="step">
+        <div class="step-header">
+          <span class="step-number">2</span>
+          <h2>Configure</h2>
+        </div>
+
+        <div class="config-grid">
+          <div class="config-card">
+            <label>Effort Level</label>
+            <div class="radio-group" id="effort-group">
+              <button class="radio-btn" data-value="light">💡 Light</button>
+              <button class="radio-btn" data-value="medium">⚡ Medium</button>
+              <button class="radio-btn active" data-value="heavy">🔥 Heavy</button>
+            </div>
+            <p class="config-hint">Heavy uses ChatGPT for deep summarization. Light uses Groq Llama for speed.</p>
+          </div>
+
+          <div class="config-card">
+            <label>Output Format</label>
+            <div class="radio-group" id="format-group">
+              <button class="radio-btn" data-value="gdoc">📄 Google Doc</button>
+              <button class="radio-btn" data-value="markdown">📝 Markdown</button>
+              <button class="radio-btn active" data-value="both">📄📝 Both</button>
+            </div>
+          </div>
+
+          <div class="config-card" id="drive-folder-card">
+            <label>Google Drive Folder</label>
+            <button id="pick-folder-btn" class="btn btn-secondary">📁 Choose Folder</button>
+            <p id="selected-folder" class="config-hint">No folder selected — will save to root</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: Process -->
+      <section id="step-process" class="step">
+        <div class="step-header">
+          <span class="step-number">3</span>
+          <h2>Processing</h2>
+        </div>
+
+        <div id="pipeline-stages" class="pipeline">
+          <div class="pipeline-stage" data-stage="uploading">
+            <span class="stage-icon">☁️</span>
+            <span class="stage-label">Uploading</span>
+            <div class="stage-progress"><div class="stage-progress-bar"></div></div>
+            <span class="stage-status">Waiting</span>
+          </div>
+          <div class="pipeline-stage" data-stage="transcribing">
+            <span class="stage-icon">🎙️</span>
+            <span class="stage-label">Transcribing</span>
+            <div class="stage-progress"><div class="stage-progress-bar"></div></div>
+            <span class="stage-status">Waiting</span>
+          </div>
+          <div class="pipeline-stage" data-stage="summarizing">
+            <span class="stage-icon">🧠</span>
+            <span class="stage-label">Summarizing</span>
+            <div class="stage-progress"><div class="stage-progress-bar"></div></div>
+            <span class="stage-status">Waiting</span>
+          </div>
+          <div class="pipeline-stage" data-stage="exporting">
+            <span class="stage-icon">📤</span>
+            <span class="stage-label">Exporting</span>
+            <div class="stage-progress"><div class="stage-progress-bar"></div></div>
+            <span class="stage-status">Waiting</span>
+          </div>
+        </div>
+
+        <div id="process-log" class="log-output"></div>
+      </section>
+
+      <!-- Step 4: Results -->
+      <section id="step-results" class="step">
+        <div class="step-header">
+          <span class="step-number">4</span>
+          <h2>Results</h2>
+        </div>
+
+        <div id="results-content" class="results-area">
+          <div id="transcript-preview" class="result-card">
+            <h3>📝 Transcript</h3>
+            <div class="result-body"></div>
+          </div>
+          <div id="summary-preview" class="result-card">
+            <h3>🧠 Summary</h3>
+            <div class="result-body"></div>
+          </div>
+          <div id="export-links" class="result-card">
+            <h3>📤 Export</h3>
+            <div class="result-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Bar -->
+      <div class="action-bar">
+        <button id="btn-back" class="btn btn-secondary" style="display:none">← Back</button>
+        <button id="btn-next" class="btn btn-primary">Next →</button>
+        <button id="btn-start" class="btn btn-primary" style="display:none">🚀 Start Processing</button>
+        <button id="btn-new" class="btn btn-primary" style="display:none">🔄 New Transcription</button>
+      </div>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal" style="display:none">
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>⚙️ Settings</h2>
+          <button class="modal-close" id="settings-close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <label for="groq-key">Groq API Key <span class="required">*</span></label>
+            <input type="password" id="groq-key" placeholder="gsk_..." class="input">
+            <p class="setting-hint">Required for Whisper transcription. Get one at <a href="https://console.groq.com" target="_blank">console.groq.com</a></p>
+          </div>
+          <div class="setting-group">
+            <label for="openai-key">OpenAI API Key <span class="optional">(optional)</span></label>
+            <input type="password" id="openai-key" placeholder="sk-..." class="input">
+            <p class="setting-hint">Fallback for summarization if ChatGPT automation unavailable</p>
+          </div>
+          <div class="setting-group">
+            <label for="summarizer-url">Summarizer URL</label>
+            <input type="text" id="summarizer-url" placeholder="http://scotts-mac-mini.local:3100" class="input">
+            <p class="setting-hint">Mac Mini summarizer service endpoint</p>
+          </div>
+          <div class="setting-group">
+            <label for="worker-url">Worker API URL</label>
+            <input type="text" id="worker-url" placeholder="https://transcribe.hanan.us" class="input">
+            <p class="setting-hint">Cloudflare Worker API endpoint</p>
+          </div>
+          <div class="setting-group">
+            <label>Google Drive</label>
+            <button id="drive-connect-btn" class="btn btn-secondary">🔗 Connect Google Drive</button>
+            <p id="drive-status" class="setting-hint">Not connected</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="settings-save" class="btn btn-primary">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+  <script src="upload.js"></script>
+  <script src="transcribe.js"></script>
+  <script src="summarize.js"></script>
+  <script src="drive.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
