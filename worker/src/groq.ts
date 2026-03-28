@@ -27,9 +27,9 @@ function jsonResponse(data: unknown, status = 200): Response {
  *   OR JSON with { r2Key } to transcribe from R2
  */
 export async function handleTranscribe(request: Request, env: Env): Promise<Response> {
-  const groqKey = request.headers.get('X-Groq-Key');
+  const groqKey = request.headers.get('X-Groq-Key') || env.GROQ_API_KEY;
   if (!groqKey) {
-    return jsonResponse({ error: 'Missing X-Groq-Key header' }, 401);
+    return jsonResponse({ error: 'Missing X-Groq-Key header and no server default configured' }, 401);
   }
 
   const contentType = request.headers.get('Content-Type') || '';

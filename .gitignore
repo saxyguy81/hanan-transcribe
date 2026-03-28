@@ -10,3 +10,4 @@ summarizer/browser-data/
 # OS files
 .DS_Store
 Thumbs.db
+.env.keys

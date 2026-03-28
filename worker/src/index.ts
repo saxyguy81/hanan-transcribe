@@ -11,6 +11,7 @@ export interface Env {
   AUDIO_BUCKET: R2Bucket;
   ENVIRONMENT: string;
   MAX_UPLOAD_SIZE: string;
+  GROQ_API_KEY: string;
 }
 
 // CORS headers for frontend

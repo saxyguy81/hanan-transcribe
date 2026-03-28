@@ -10,7 +10,7 @@ const Settings = (() => {
     groqKey: '',
     openaiKey: '',
     summarizerUrl: 'http://scotts-mac-mini.local:3100',
-    workerUrl: 'https://transcribe.hanan.us',
+    workerUrl: 'https://hanan-transcribe.hanan-57a.workers.dev',
     driveToken: null,
     driveTokenExpiry: null,
     driveFolderId: null,
@@ -42,8 +42,8 @@ const Settings = (() => {
   }
 
   function isConfigured() {
-    const s = load();
-    return !!s.groqKey;
+    // Groq key is optional — server has a default fallback
+    return true;
   }
 
   function getDriveHeaders() {

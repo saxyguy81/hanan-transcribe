@@ -16,7 +16,7 @@ const Transcribe = (() => {
    */
   async function transcribeChunk(audioBlob, filename, language = null) {
     const apiKey = Settings.get('groqKey');
-    if (!apiKey) throw new Error('Groq API key not configured');
+    const workerUrl = Settings.get('workerUrl');
 
     const formData = new FormData();
     formData.append('file', audioBlob, filename);
@@ -28,17 +28,27 @@ const Transcribe = (() => {
       formData.append('language', language);
     }
 
-    const response = await fetch(GROQ_API_URL, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: formData,
-    });
+    let response;
+    if (apiKey) {
+      // Direct Groq API call with user's own key
+      response = await fetch(GROQ_API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: formData,
+      });
+    } else {
+      // Use worker proxy with server default key
+      response = await fetch(`${workerUrl}/api/transcribe`, {
+        method: 'POST',
+        body: formData,
+      });
+    }
 
     if (!response.ok) {
       const error = await response.text();
-      throw new Error(`Groq API error (${response.status}): ${error}`);
+      throw new Error(`Transcription error (${response.status}): ${error}`);
     }
 
     return response.json();

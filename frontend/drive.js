@@ -5,7 +5,7 @@
 
 const Drive = (() => {
   // Google OAuth2 config — replace CLIENT_ID with your own
-  const CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+  const CLIENT_ID = '413517340683-qb0psq2bfckq447ncdl6ejamidf14mfb.apps.googleusercontent.com';
   const SCOPES = 'https://www.googleapis.com/auth/drive.file';
   const DISCOVERY_DOC = 'https://www.googleapis.com/discovery/v1/apis/drive/v3/rest';
 
